@@ -52,6 +52,50 @@ async function retrieveFromFoundryIQ(query) {
   }
 }
 
+// ─── VIDEO RETRIEVAL (RAG-style: query generated from prescription, retrieved live) ──
+
+async function generateVideoQuery(prescriptionText, userInput) {
+  try {
+    const response = await anthropic.messages.create({
+      model: MODEL,
+      max_tokens: 20,
+      system: `Generate a short stock-footage search query, 2 to 4 simple nouns, no punctuation, no quotes. If the user's message explicitly requests a specific kind of visual (e.g. "deep sea video", "show me space"), prioritize that request directly over the prescription text. Otherwise, capture the core visual imagery of the prescription text. Return ONLY the query.`,
+      messages: [{ role: 'user', content: `User's message: "${userInput}"\n\nPrescription text: "${prescriptionText}"` }]
+    })
+    return response.content[0].text.trim().replace(/["'.]/g, '')
+  } catch (err) {
+    console.error('Video query generation failed:', err)
+    return null
+  }
+}
+
+async function searchPixabayVideo(query) {
+  try {
+    const key = process.env.PIXABAY_API_KEY
+    const url = `https://pixabay.com/api/videos/?key=${key}&q=${encodeURIComponent(query)}&per_page=3`
+    const response = await fetch(url)
+    if (!response.ok) {
+      console.error('Pixabay search failed:', response.status, await response.text())
+      return null
+    }
+    const data = await response.json()
+    if (data.hits && data.hits.length > 0) {
+      const v = data.hits[0].videos
+      return v.medium?.url || v.small?.url || v.tiny?.url || null
+    }
+    return null
+  } catch (err) {
+    console.error('Pixabay search error:', err)
+    return null
+  }
+}
+
+async function retrieveVideoForPrescription(prescriptionText, userInput) {
+  const query = await generateVideoQuery(prescriptionText, userInput)
+  if (!query) return null
+  return await searchPixabayVideo(query)
+}
+
 // ─── TRIAGE AGENT ────────────────────────────────────────────────────────────
 
 app.post('/triage', async (req, res) => {
@@ -134,9 +178,13 @@ Speak directly. Use "you" not "one". Be a quiet, certain presence.`,
       messages: [{ role: 'user', content: `The person wrote: "${userInput}"\n\nTriage reflection: "${triage.reflection}"` }]
     })
 
+    const prescriptionText = response.content[0].text.trim()
+    const videoUrl = await retrieveVideoForPrescription(prescriptionText, userInput)
+
     res.json({
-      prescription: response.content[0].text.trim(),
-      grounded: !!retrieval
+      prescription: prescriptionText,
+      grounded: !!retrieval,
+      videoUrl
     })
   } catch (err) {
     console.error(err)
@@ -184,9 +232,13 @@ Speak directly. Use "you" not "one". Be honest, not soothing.`,
       messages: [{ role: 'user', content: `The person wrote: "${userInput}"\n\nTriage reflection: "${triage.reflection}"` }]
     })
 
+    const prescriptionText = response.content[0].text.trim()
+    const videoUrl = await retrieveVideoForPrescription(prescriptionText, userInput)
+
     res.json({
-      prescription: response.content[0].text.trim(),
-      grounded: !!retrieval
+      prescription: prescriptionText,
+      grounded: !!retrieval,
+      videoUrl
     })
   } catch (err) {
     console.error(err)
@@ -234,9 +286,13 @@ Speak directly. Use "you" not "one". Be precise and alive.`,
       messages: [{ role: 'user', content: `The person wrote: "${userInput}"\n\nTriage reflection: "${triage.reflection}"` }]
     })
 
+    const prescriptionText = response.content[0].text.trim()
+    const videoUrl = await retrieveVideoForPrescription(prescriptionText, userInput)
+
     res.json({
-      prescription: response.content[0].text.trim(),
-      grounded: !!retrieval
+      prescription: prescriptionText,
+      grounded: !!retrieval,
+      videoUrl
     })
   } catch (err) {
     console.error(err)
@@ -284,9 +340,13 @@ Speak directly. Use "you" not "one". Be calm and certain, the way deep time is c
       messages: [{ role: 'user', content: `The person wrote: "${userInput}"\n\nTriage reflection: "${triage.reflection}"` }]
     })
 
+    const prescriptionText = response.content[0].text.trim()
+    const videoUrl = await retrieveVideoForPrescription(prescriptionText, userInput)
+
     res.json({
-      prescription: response.content[0].text.trim(),
-      grounded: !!retrieval
+      prescription: prescriptionText,
+      grounded: !!retrieval,
+      videoUrl
     })
   } catch (err) {
     console.error(err)

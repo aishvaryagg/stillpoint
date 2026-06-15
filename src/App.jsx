@@ -9,95 +9,172 @@ const VIDEO_MAP = {
   river: '/river.mp4'
 }
 
-function PrescriptionScreen({ prescription, route }) {
-  const [activeSentence, setActiveSentence] = useState(0)
-  const sentences = prescription.match(/[^.!?]+[.!?]+/g)?.map(s => s.trim()) || [prescription]
+function LighthousePanel() {
+  return (
+    <div style={{
+      position: 'relative',
+      width: 'clamp(200px, 30vw, 340px)',
+      aspectRatio: '3 / 4',
+      flexShrink: 0,
+      overflow: 'hidden',
+      borderRadius: '3px',
+      border: '1px solid rgba(80,120,180,0.25)',
+      boxShadow: '0 0 40px rgba(20,60,120,0.25)',
+    }}>
+      <img
+        src="/download.jpg"
+        alt="lighthouse"
+        style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+      />
+      <div style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: 'linear-gradient(180deg, rgba(3,8,20,0.2), rgba(3,8,20,0.5))',
+      }}>
+        <span style={{
+          fontFamily: '"EB Garamond", Georgia, serif',
+          fontSize: 'clamp(1.1rem, 3vw, 2.2rem)',
+          letterSpacing: '0.2em',
+          color: 'rgba(225,235,252,0.88)',
+          textAlign: 'center',
+          padding: '0 10%',
+          textTransform: 'uppercase',
+          textShadow: '0 2px 18px rgba(0,0,0,0.55)',
+          lineHeight: 1.3,
+        }}>
+          Stillpoint
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function PrescriptionScreen({ prescription, route, videoUrl, onBackToReality }) {
+  const [showDialog, setShowDialog] = useState(false)
+  const [showText, setShowText] = useState(false)
+  const [showRealityBtn, setShowRealityBtn] = useState(false)
 
   useEffect(() => {
-    const duration = 6000 // ms per sentence
-    const timer = setInterval(() => {
-      setActiveSentence(prev => (prev < sentences.length - 1 ? prev + 1 : prev))
-    }, duration)
-    return () => clearInterval(timer)
-  }, [sentences.length])
+    const t1 = setTimeout(() => setShowDialog(true), 5000)
+    const t2 = setTimeout(() => setShowRealityBtn(true), 10000)
+    return () => {
+      clearTimeout(t1)
+      clearTimeout(t2)
+    }
+  }, [])
 
   return (
-    <div style={{ position: 'fixed', inset: 0, width: '100%', height: '100dvh', overflow: 'hidden', zIndex: 5 }}>
+    <div style={{
+      position: 'fixed', inset: 0, zIndex: 5,
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: 'clamp(6px, 1.2vw, 16px)', boxSizing: 'border-box',
+    }}>
       <video
-        key={route}
-        src={VIDEO_MAP[route]}
+        src={videoUrl || VIDEO_MAP[route]}
         autoPlay
         loop
         muted
         playsInline
         style={{
-          position: 'absolute',
-          inset: 0,
-          width: '100%',
-          height: '100%',
-          objectFit: 'cover',
-          zIndex: 0
+          maxWidth: '100%',
+          maxHeight: '100%',
+          width: 'auto',
+          height: 'auto',
+          borderRadius: '4px',
+          boxShadow: '0 0 60px rgba(40,90,170,0.3)',
+          border: '1px solid rgba(80,120,180,0.25)',
         }}
       />
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        background: 'linear-gradient(to bottom, rgba(3,8,20,0.55), rgba(3,8,20,0.75))',
-        zIndex: 1
-      }} />
-      <div style={{
-        position: 'absolute',
-        inset: 0,
-        zIndex: 2,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 'clamp(2rem, 6vw, 6rem)',
-        boxSizing: 'border-box'
-      }}>
-        <p
-          key={activeSentence}
+
+      {showDialog && !showText && (
+        <button
+          onClick={() => setShowText(true)}
           style={{
+            position: 'absolute',
+            right: 'clamp(16px, 4vw, 48px)',
+            top: '50%',
+            transform: 'translateY(-50%)',
+            background: 'rgba(5, 15, 30, 0.85)',
+            border: '1px solid rgba(100,160,255,0.4)',
+            color: '#bcd4f0',
+            padding: '14px 18px',
+            maxWidth: '220px',
             fontFamily: '"EB Garamond", Georgia, serif',
             fontStyle: 'italic',
-            fontSize: 'clamp(1.3rem, 3vw, 2.1rem)',
-            color: '#dce8fa',
-            textAlign: 'center',
-            maxWidth: '880px',
-            lineHeight: 1.7,
-            textShadow: '0 2px 20px rgba(0,0,0,0.6)',
-            animation: 'captionFade 6s ease-in-out'
+            fontSize: 'clamp(0.85rem, 1.6vw, 1rem)',
+            lineHeight: 1.5,
+            cursor: 'pointer',
+            textAlign: 'left',
+            animation: 'slideInRight 0.8s ease',
           }}
         >
-          {sentences[activeSentence]}
-        </p>
-      </div>
-      <div style={{
-        position: 'absolute',
-        bottom: 'clamp(24px, 5vh, 48px)',
-        left: 0,
-        right: 0,
-        display: 'flex',
-        justifyContent: 'center',
-        gap: '8px',
-        zIndex: 3
-      }}>
-        {sentences.map((_, i) => (
-          <div key={i} style={{
-            width: i === activeSentence ? '24px' : '8px',
-            height: '3px',
-            borderRadius: '2px',
-            background: i === activeSentence ? 'rgba(200,225,255,0.9)' : 'rgba(150,180,220,0.3)',
-            transition: 'all 0.5s ease'
-          }} />
-        ))}
-      </div>
+          your little prescribed advice from me!
+        </button>
+      )}
+
+      {showText && (
+        <div style={{
+          position: 'absolute',
+          right: 'clamp(16px, 4vw, 48px)',
+          top: '50%',
+          transform: 'translateY(-50%)',
+          background: 'rgba(5, 15, 30, 0.32)',
+          backdropFilter: 'blur(16px)',
+          WebkitBackdropFilter: 'blur(16px)',
+          border: '1px solid rgba(140,180,255,0.25)',
+          borderRadius: '6px',
+          color: '#e4ecfb',
+          padding: 'clamp(16px, 3vw, 26px)',
+          maxWidth: 'min(320px, 78vw)',
+          maxHeight: '65vh',
+          overflowY: 'auto',
+          fontFamily: '"EB Garamond", Georgia, serif',
+          fontStyle: 'italic',
+          fontSize: 'clamp(0.88rem, 1.6vw, 1rem)',
+          lineHeight: 1.85,
+          textShadow: '0 1px 8px rgba(0,0,0,0.4)',
+          animation: 'slideInRight 0.6s ease',
+          boxSizing: 'border-box',
+        }}>
+          {prescription}
+        </div>
+      )}
+
+      {showRealityBtn && (
+        <button
+          onClick={onBackToReality}
+          style={{
+            position: 'absolute',
+            bottom: 'clamp(20px, 5vh, 48px)',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            background: 'rgba(5, 15, 30, 0.85)',
+            border: '1px solid rgba(100,160,255,0.4)',
+            color: '#bcd4f0',
+            padding: '12px 24px',
+            fontFamily: '"EB Garamond", Georgia, serif',
+            fontSize: 'clamp(0.8rem, 1.6vw, 0.95rem)',
+            letterSpacing: '0.05em',
+            cursor: 'pointer',
+            animation: 'fadeInUp 0.8s ease',
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Hope you had a good journey, you can go back to reality now
+        </button>
+      )}
+
       <style>{`
-        @keyframes captionFade {
-          0% { opacity: 0; transform: translateY(12px); }
-          12% { opacity: 1; transform: translateY(0); }
-          88% { opacity: 1; transform: translateY(0); }
-          100% { opacity: 0.85; transform: translateY(0); }
+        @keyframes slideInRight {
+          from { opacity: 0; transform: translate(20px, -50%); }
+          to { opacity: 1; transform: translate(0, -50%); }
+        }
+        @keyframes fadeInUp {
+          from { opacity: 0; transform: translate(-50%, 14px); }
+          to { opacity: 1; transform: translate(-50%, 0); }
         }
       `}</style>
     </div>
@@ -273,6 +350,31 @@ export default function App() {
     transition: 'border-color 0.3s, color 0.3s, background 0.3s',
   }
 
+  const navBtnStyle = {
+    background: 'transparent',
+    border: '1px solid rgba(80,120,180,0.35)',
+    color: '#7d9cc0',
+    width: 'clamp(36px, 6vw, 44px)',
+    height: 'clamp(36px, 6vw, 44px)',
+    borderRadius: '50%',
+    fontSize: '1.1rem',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'border-color 0.3s, color 0.3s',
+    fontFamily: '"EB Garamond", Georgia, serif',
+  }
+
+  const navHover = (e) => {
+    e.target.style.borderColor = 'rgba(100,160,255,0.7)'
+    e.target.style.color = '#c8dff5'
+  }
+  const navLeave = (e) => {
+    e.target.style.borderColor = 'rgba(80,120,180,0.35)'
+    e.target.style.color = '#7d9cc0'
+  }
+
   const btnHover = (e) => {
     e.target.style.borderColor = 'rgba(100,160,255,0.7)'
     e.target.style.color = '#c8dff5'
@@ -320,82 +422,125 @@ export default function App() {
     }
   }
 
+  const handleBackToReality = () => {
+    setInput('')
+    setTriage(null)
+    setPrescription(null)
+    setScreen(SCREENS.ONBOARDING)
+  }
+
   return (
     <div style={{ background: '#010205', minHeight: '100dvh' }}>
       <canvas ref={canvasRef} style={{ position: 'fixed', inset: 0, width: '100%', height: '100%', zIndex: 0 }} />
 
       {screen === SCREENS.ONBOARDING && (
         <div style={pageStyle}>
-          <div style={{ position: 'relative', maxWidth: 'min(540px, 90vw)', width: '100%', textAlign: 'center', zIndex: 2 }}>
-            <p style={{
-              ...fade(visible.title),
-              fontSize: 'clamp(0.6rem, 1.5vw, 0.78rem)',
-              letterSpacing: '0.22em',
-              color: '#4a6080',
-              textTransform: 'uppercase',
-              marginBottom: 'clamp(32px, 6vw, 52px)',
-            }}>
-              Stillpoint
-            </p>
-            <p style={{
-              ...fade(visible.para),
-              fontSize: 'clamp(1rem, 2.5vw, 1.18rem)',
-              lineHeight: 1.95,
-              color: '#9ab0c8',
-              marginBottom: 'clamp(32px, 6vw, 52px)',
-            }}>
-              There's a phenomenon called the overview effect. Astronauts who see Earth from space describe something that doesn't have a clean name: problems don't disappear, but their grip loosens. Something shifts. Researchers have found that awe, real awe, the kind that makes you feel small and alive at the same time, can create a version of that shift without leaving the ground. That's what this is.
-            </p>
+          <div style={{
+            position: 'relative', zIndex: 2,
+            display: 'flex', flexWrap: 'wrap',
+            alignItems: 'center', justifyContent: 'center',
+            gap: 'clamp(28px, 5vw, 60px)',
+            maxWidth: '1100px', width: '100%',
+          }}>
+            <div style={fade(visible.title)}>
+              <LighthousePanel />
+            </div>
+            <div style={{ flex: '1 1 320px', maxWidth: '480px' }}>
+              <p style={{
+                ...fade(visible.para),
+                fontSize: 'clamp(1rem, 2.5vw, 1.18rem)',
+                lineHeight: 1.95,
+                color: '#9ab0c8',
+                marginBottom: 'clamp(28px, 5vw, 44px)',
+              }}>
+                Overthinking again? Stressed, stuck, or just too broke for a trip to Mars? Borrow a little perspective instead. Stillpoint connects whatever's sitting heavy on your mind to the scale of the cosmos and the depth of this planet, no spaceship required. Just curious about your own existence? That works too. No pressure.
+              </p>
+              <button
+                onClick={() => setScreen(SCREENS.INPUT)}
+                style={{ ...fade(visible.btn), ...btnStyle }}
+                onMouseEnter={btnHover}
+                onMouseLeave={btnLeave}
+              >
+                yeah, that's me
+              </button>
+            </div>
+          </div>
+
+          <div style={{
+            position: 'absolute', bottom: 'clamp(20px,4vh,40px)', right: 'clamp(20px,4vw,48px)',
+            zIndex: 2, display: 'flex', gap: '12px',
+          }}>
+            <button disabled style={{ ...navBtnStyle, opacity: 0.3, cursor: 'default' }}>←</button>
             <button
               onClick={() => setScreen(SCREENS.INPUT)}
-              style={{ ...fade(visible.btn), ...btnStyle }}
-              onMouseEnter={btnHover}
-              onMouseLeave={btnLeave}
-            >
-              I know this feeling
-            </button>
+              style={navBtnStyle}
+              onMouseEnter={navHover}
+              onMouseLeave={navLeave}
+            >→</button>
           </div>
         </div>
       )}
 
       {screen === SCREENS.INPUT && (
         <div style={pageStyle}>
-          <div style={{ position: 'relative', maxWidth: 'min(560px, 90vw)', width: '100%', zIndex: 2 }}>
-            <p style={{
-              fontSize: 'clamp(0.9rem, 2.2vw, 1rem)',
-              letterSpacing: '0.04em',
-              color: '#4a6880',
-              marginBottom: 'clamp(20px, 4vw, 28px)',
-            }}>
-              What won't leave you alone today?
-            </p>
-            <textarea
-              value={input}
-              onChange={e => setInput(e.target.value)}
-              placeholder="type freely. no format required."
-              style={{
-                width: '100%',
-                minHeight: 'clamp(120px, 25vw, 160px)',
-                backgroundColor: 'rgba(5, 15, 30, 0.7)',
-                border: '1px solid rgba(50, 90, 140, 0.3)',
-                color: '#9ab8d8',
-                padding: 'clamp(12px, 2.5vw, 16px)',
-                fontSize: 'clamp(0.95rem, 2.2vw, 1rem)',
-                fontFamily: '"EB Garamond", Georgia, serif',
-                lineHeight: 1.8,
-                resize: 'none',
-                outline: 'none',
-                boxSizing: 'border-box',
-              }}
-            />
+          <div style={{
+            position: 'relative', zIndex: 2,
+            display: 'flex', flexWrap: 'wrap',
+            alignItems: 'center', justifyContent: 'center',
+            gap: 'clamp(28px, 5vw, 60px)',
+            maxWidth: '1100px', width: '100%',
+          }}>
+            <LighthousePanel />
+            <div style={{ flex: '1 1 320px', maxWidth: '480px' }}>
+              <p style={{
+                fontSize: 'clamp(0.9rem, 2.2vw, 1rem)',
+                letterSpacing: '0.04em',
+                color: '#4a6880',
+                marginBottom: 'clamp(20px, 4vw, 28px)',
+              }}>
+                What won't leave you alone today?
+              </p>
+              <textarea
+                value={input}
+                onChange={e => setInput(e.target.value)}
+                placeholder="type freely. no format required."
+                style={{
+                  width: '100%',
+                  minHeight: 'clamp(120px, 25vw, 160px)',
+                  backgroundColor: 'rgba(5, 15, 30, 0.7)',
+                  border: '1px solid rgba(50, 90, 140, 0.3)',
+                  color: '#9ab8d8',
+                  padding: 'clamp(12px, 2.5vw, 16px)',
+                  fontSize: 'clamp(0.95rem, 2.2vw, 1rem)',
+                  fontFamily: '"EB Garamond", Georgia, serif',
+                  lineHeight: 1.8,
+                  resize: 'none',
+                  outline: 'none',
+                  boxSizing: 'border-box',
+                }}
+              />
+              <button
+                onClick={handleTriage}
+                style={{ marginTop: 'clamp(14px, 3vw, 20px)', ...btnStyle }}
+                onMouseEnter={btnHover}
+                onMouseLeave={btnLeave}
+              >
+                find my stillpoint
+              </button>
+            </div>
+          </div>
+
+          <div style={{
+            position: 'absolute', bottom: 'clamp(20px,4vh,40px)', right: 'clamp(20px,4vw,48px)',
+            zIndex: 2, display: 'flex', gap: '12px',
+          }}>
             <button
-              onClick={handleTriage}
-              style={{ marginTop: 'clamp(14px, 3vw, 20px)', ...btnStyle }}
-              onMouseEnter={btnHover}
-              onMouseLeave={btnLeave}
-            >
-              find my stillpoint
-            </button>
+              onClick={() => setScreen(SCREENS.ONBOARDING)}
+              style={navBtnStyle}
+              onMouseEnter={navHover}
+              onMouseLeave={navLeave}
+            >←</button>
+            <button disabled style={{ ...navBtnStyle, opacity: 0.3, cursor: 'default' }}>→</button>
           </div>
         </div>
       )}
@@ -457,7 +602,12 @@ export default function App() {
       )}
 
       {screen === 'prescription' && prescription && (
-        <PrescriptionScreen prescription={prescription.prescription} route={triage.route} />
+        <PrescriptionScreen
+          prescription={prescription.prescription}
+          route={triage.route}
+          videoUrl={prescription.videoUrl}
+          onBackToReality={handleBackToReality}
+        />
       )}
 
     </div>
