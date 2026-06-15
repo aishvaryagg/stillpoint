@@ -5,7 +5,7 @@
 Built for the Agents League Hackathon (AI Skills Fest 2026) — Creative Apps track.
 
 ---
-
+## Demo link right here: https://www.youtube.com/watch?v=Zj2D-6afYKU
 ## What it does
 
 People carry weights that feel enormous and permanent: exhaustion, resentment, numbness, the sense of being trapped. Stillpoint uses the documented psychology of *awe* — the emotion that makes you feel small and alive at the same time — to loosen the grip of those feelings, without pretending they aren't real.
