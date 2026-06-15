@@ -74,11 +74,3 @@ PIXABAY_API_KEY=...
 | River | Specialist (trapped) | Deep time / continental drift | ✓ |
 | Director | Visual retrieval | Live stock-footage search based on prescription content | — |
 
-## Known limitations / future work
-
-- Visual retrieval and prescription text are generated independently and may occasionally diverge in theme for highly literal, non-emotional inputs (e.g. direct content requests). A future version could generate the visual query first and pass it as context to the specialist agent.
-- Each of the four specialist agents currently has its own local fallback video used if live retrieval returns nothing.
-
-
-How it works:
-![Stillpoint architecture diagram](./stillpoint_architecture.png)
